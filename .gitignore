@@ -1,0 +1,19 @@
+# build output
+build/
+cmake-build-*/
+
+# python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+
+# model weights and reference dumps (large, regenerate with scripts/)
+models/
+*.bin
+
+# editors
+.vscode/
+.idea/
+.cache/
+compile_commands.json
