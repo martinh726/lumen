@@ -14,6 +14,7 @@ add_compile_options(-Wall -Wextra)
 # Core engine as a library, so the CLI, the tests and (later) the Python bindings share it.
 add_library(lumen_core
   src/loader.cpp
+  src/ops.cpp
 )
 target_include_directories(lumen_core PUBLIC src)
 
