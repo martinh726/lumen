@@ -38,7 +38,7 @@ docs/       file format and design notes
 
 **Phase 1: correctness**
 - [x] Project setup, weight export script, file format
-- [ ] Weight loader
+- [x] Weight loader
 - [ ] Embeddings, LayerNorm, matmul, attention, GELU/MLP
 - [ ] Full forward pass matches PyTorch to 1e-5
 - [ ] BPE tokenizer
