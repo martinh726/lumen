@@ -53,13 +53,15 @@ BinFile load_bin(const std::string& path) {
     // Read every tensor, each one is name then shape then the numbers.
     uint32_t n_tensors = read_u32("n_tensors");
     for (uint32_t i = 0; i < n_tensors; i++) {
-        // Name length then the letters.
+        // Name length then the letters, over 1024 means the file is broken.
         uint32_t name_len = read_u32("name_len");
+        if (name_len == 0 || name_len > 1024) throw std::runtime_error(path + ": bad tensor name length");
         std::string name(name_len, '\0');
         read_bytes(name.data(), name_len, "tensor name");
 
         // How many dimensions then the size of each one, like 2 -> [50257, 768].
         uint32_t ndim = read_u32("ndim");
+        if (ndim > 8) throw std::runtime_error(path + ": too many dimensions for " + name);
         Tensor t;
         t.shape.resize(ndim);
         read_bytes(t.shape.data(), ndim * sizeof(uint32_t), "tensor shape");
@@ -71,6 +73,10 @@ BinFile load_bin(const std::string& path) {
         // Save it under its name, std::move hands it over instead of copying it.
         out.tensors.emplace(std::move(name), std::move(t));
     }
+
+    // Should be at the end of the file now, leftover bytes mean something went wrong.
+    if (f.peek() != std::ifstream::traits_type::eof())
+        throw std::runtime_error(path + ": unexpected data after last tensor");
 
     return out;
 }
