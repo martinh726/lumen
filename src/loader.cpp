@@ -50,6 +50,28 @@ BinFile load_bin(const std::string& path) {
     out.config.vocab_size = read_u32("vocab_size");
     out.config.n_ctx = read_u32("n_ctx");
 
+    // Read every tensor, each one is name then shape then the numbers.
+    uint32_t n_tensors = read_u32("n_tensors");
+    for (uint32_t i = 0; i < n_tensors; i++) {
+        // Name length then the letters.
+        uint32_t name_len = read_u32("name_len");
+        std::string name(name_len, '\0');
+        read_bytes(name.data(), name_len, "tensor name");
+
+        // How many dimensions then the size of each one, like 2 -> [50257, 768].
+        uint32_t ndim = read_u32("ndim");
+        Tensor t;
+        t.shape.resize(ndim);
+        read_bytes(t.shape.data(), ndim * sizeof(uint32_t), "tensor shape");
+
+        // Make room for all the numbers then read them in one go, this is why it's fast.
+        t.data.resize(t.numel());
+        read_bytes(t.data.data(), t.data.size() * sizeof(float), "tensor data");
+
+        // Save it under its name, std::move hands it over instead of copying it.
+        out.tensors.emplace(std::move(name), std::move(t));
+    }
+
     return out;
 }
 
