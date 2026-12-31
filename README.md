@@ -5,7 +5,7 @@ and runs them with no PyTorch or ML libraries, every part of the model is implem
 
 PyTorch is only used on the side, to export the weights and to check that lumen's outputs match it layer by layer.
 
-**Status:** early. The weight format is done, working on the loader next.
+**Status:** early. The weight format and loader are done, the transformer forward pass is next.
 
 ## Building
 
